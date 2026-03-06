@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل حرفي جديد | أجير.ma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Tajawal', sans-serif; }</style>
+</head>
+<body class="bg-blue-50">
+
+    <div class="container mx-auto px-4 py-12">
+        <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div class="bg-blue-600 p-8 text-white text-center">
+                <h1 class="text-2xl font-bold">انضم إلى شبكة "أجير"</h1>
+                <p class="text-blue-100 mt-2">سجل معلوماتك باش الكليان يلقاوك بسهولة</p>
+            </div>
+
+            <form id="registerForm" class="p-8 space-y-5">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">الاسم الكامل</label>
+                    <input type="text" id="full_name" required placeholder="مثلاً: محمد العلمي" 
+                           class="w-full p-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">الحرفة (شنو كدير؟)</label>
+                    <select id="job_title" required class="w-full p-3 rounded-xl border border-gray-200 outline-none bg-gray-50">
+                        <option value="كهربائي">كهربائي (Électricien)</option>
+                        <option value="سباك">سباك (Plombier)</option>
+                        <option value="نجار">نجار (Menuisier)</option>
+                        <option value="صباغ">صباغ (Peintre)</option>
+                        <option value="بناء">بناء (Maçon)</option>
+                        <option value="مصلح أجهزة">مصلح أجهزة إلكترونية</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">المدينة</label>
+                        <input type="text" id="city" required placeholder="الدار البيضاء" class="w-full p-3 rounded-xl border border-gray-200 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">الحي</label>
+                        <input type="text" id="district" placeholder="المعاريف" class="w-full p-3 rounded-xl border border-gray-200 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">رقم الهاتف (الواتساب)</label>
+                    <input type="tel" id="phone_number" required placeholder="0612345678" 
+                           class="w-full p-3 rounded-xl border border-gray-200 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">وصف قصير لخدمتك</label>
+                    <textarea id="bio" rows="3" placeholder="مثلاً: خبرة 10 سنوات في إصلاح أعطال الكهرباء المنزلية..." 
+                              class="w-full p-3 rounded-xl border border-gray-200 outline-none"></textarea>
+                </div>
+
+                <button type="submit" id="submitBtn" 
+                        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl transition shadow-lg">
+                    تأكيد التسجيل المجاني
+                </button>
+                
+                <p id="msg" class="text-center mt-4 hidden font-bold"></p>
+            </form>
+        </div>
+        <div class="text-center mt-6">
+            <a href="index.html" class="text-blue-600 underline">العودة للرئيسية</a>
+        </div>
+    </div>
+
+    <script>
+        // نفس إعدادات Supabase التي استخدمتها في index.html
+        const SUPABASE_URL = 'https://YOUR_PROJECT_URL.supabase.co';
+        const SUPABASE_KEY = 'YOUR_ANON_PUBLIC_KEY';
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const form = document.getElementById('registerForm');
+        const msg = document.getElementById('msg');
+        const btn = document.getElementById('submitBtn');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            btn.disabled = true;
+            btn.innerText = "جاري الحفظ...";
+
+            // جمع البيانات من الاستمارة
+            const formData = {
+                full_name: document.getElementById('full_name').value,
+                job_title: document.getElementById('job_title').value,
+                city: document.getElementById('city').value,
+                district: document.getElementById('district').value,
+                phone_number: document.getElementById('phone_number').value,
+                bio: document.getElementById('bio').value
+            };
+
+            // إرسال البيانات لجدول profiles في Supabase
+            const { error } = await supabase
+                .from('profiles')
+                .insert([formData]);
+
+            if (error) {
+                msg.innerText = "خطأ: " + error.message;
+                msg.className = "text-center mt-4 text-red-500";
+            } else {
+                msg.innerText = "مبروك! تم تسجيلك بنجاح. سيظهر بروفايلك في الموقع الآن.";
+                msg.className = "text-center mt-4 text-green-600";
+                form.reset();
+            }
+            btn.disabled = false;
+            btn.innerText = "تأكيد التسجيل المجاني";
+            msg.classList.remove('hidden');
+        };
+    </script>
+</body>
+</html>
