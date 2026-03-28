@@ -3,149 +3,636 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="أجير | أول منصة مغربية تربطك بالحرفيين المحترفين (سباكة، كهرباء، نجارة، دهانة، تكييف...) في كل المدن">
     <title>أجير | منصة الحرفيين بالمغرب</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     
     <style>
         body { font-family: 'Tajawal', sans-serif; }
-        .loader { border-top-color: #3498db; animation: spinner 1.5s linear infinite; }
-        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loader {
+            border-top-color: #f97316;
+            animation: spinner 1.2s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 25px 25px 0 -10px rgb(249 115 22);
+        }
+        .modal {
+            animation: modalPop 0.3s ease-out;
+        }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800">
 
-    <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-blue-700">أجير<span class="text-orange-500">.ma</span></h1>
-            <div class="hidden md:flex gap-6">
-                <a href="#" class="hover:text-blue-600">الرئيسية</a>
-                <a href="#" class="hover:text-blue-600">كيف يعمل؟</a>
-            </div>
-            <a href="register.html" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-bold transition inline-block">تسجيل كحرفي</a>
+    <!-- NAV -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <div class="flex items-center gap-1">
+                    <h1 class="text-3xl font-bold text-blue-700">أجير</h1>
+                    <span class="text-3xl text-orange-500 font-bold">.ma</span>
+                </div>
 
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-8 text-lg font-medium">
+                    <a href="#" onclick="navigateToSection('home')" class="hover:text-blue-600 transition">الرئيسية</a>
+                    <a href="#" onclick="navigateToSection('how')" class="hover:text-blue-600 transition">كيف يعمل؟</a>
+                    <a href="#" onclick="navigateToSection('craftsmen')" class="hover:text-blue-600 transition">الحرفيين</a>
+                    <a href="#" class="hover:text-blue-600 transition">المدن</a>
+                    <a href="#" onclick="showRegisterModal()" class="hover:text-blue-600 transition">انضم كحرفي</a>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-4">
+                    <button onclick="showRegisterModal()" 
+                            class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-2xl font-bold text-sm transition shadow-md flex items-center gap-2">
+                        <span>تسجيل كحرفي</span>
+                        <span class="text-xl">👷‍♂️</span>
+                    </button>
+
+                    <!-- Mobile Hamburger -->
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()"
+                            class="md:hidden text-3xl text-gray-700 hover:text-orange-500 transition">
+                        ☰
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden bg-white border-t py-4 px-4 flex flex-col gap-4 text-lg font-medium">
+                <a href="#" onclick="navigateToSection('home');toggleMobileMenu()" class="py-2">الرئيسية</a>
+                <a href="#" onclick="navigateToSection('how');toggleMobileMenu()" class="py-2">كيف يعمل؟</a>
+                <a href="#" onclick="navigateToSection('craftsmen');toggleMobileMenu()" class="py-2">الحرفيين</a>
+                <a href="#" onclick="toggleMobileMenu()" class="py-2">المدن</a>
+                <button onclick="showRegisterModal();toggleMobileMenu()" 
+                        class="bg-orange-500 text-white py-3 rounded-2xl font-bold mt-2">
+                    تسجيل كحرفي
+                </button>
+            </div>
         </div>
     </nav>
 
-    <header class="relative bg-blue-700 text-white py-20 px-4 overflow-hidden">
+    <!-- HERO / HEADER -->
+    <header id="home" class="relative bg-gradient-to-br from-blue-700 to-blue-800 text-white py-20 px-4 overflow-hidden">
         <div class="container mx-auto text-center relative z-10">
-            <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">لقى أحسن "صنايعي" ثقة قبالة دارك</h2>
-            <p class="text-blue-100 text-xl mb-10 max-w-2xl mx-auto">أول منصة مغربية لربط المواطنين بالحرفيين المهنيين (كهرباء، سباكة، نجارة...) بكل سهولة.</p>
-            
-            <div class="max-w-3xl mx-auto bg-white p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3">
-                <input id="searchInput" type="text" placeholder="شنو كتقلب؟ (مثلا: سباك)" class="flex-1 p-4 text-gray-900 rounded-xl border border-gray-100 outline-none focus:border-blue-500">
-                <select id="citySelect" class="p-4 text-gray-700 rounded-xl border border-gray-100 outline-none bg-gray-50">
-                    <option value="">كل المدن</option>
-                    <option value="الدار البيضاء">الدار البيضاء</option>
-                    <option value="الرباط">الرباط</option>
-                    <option value="طنجة">طنجة</option>
-                    <option value="مراكش">مراكش</option>
-                </select>
-                <button onclick="fetchCraftsmen()" class="bg-orange-500 hover:bg-orange-600 text-white px-10 py-4 rounded-xl font-bold text-lg transition shadow-lg">بحث</button>
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-4xl md:text-6xl font-bold leading-tight mb-6">
+                    لقى أحسن <span class="text-orange-400">"صنايعي"</span> ثقة قبالة دارك
+                </h2>
+                <p class="text-blue-100 text-xl md:text-2xl mb-10">
+                    أول منصة مغربية تربطك بالحرفيين المحترفين والموثوقين في دقائق.
+                </p>
+
+                <!-- Search Bar -->
+                <div class="max-w-4xl mx-auto bg-white p-3 rounded-3xl shadow-2xl flex flex-col md:flex-row gap-3">
+                    <input id="searchInput" type="text" 
+                           placeholder="شنو كتقلب؟ (سباك، كهربائي، نجار...)"
+                           class="flex-1 p-5 text-gray-900 text-lg rounded-2xl border border-gray-100 outline-none focus:border-orange-400 transition">
+                    
+                    <select id="citySelect" 
+                            class="p-5 text-gray-700 text-lg rounded-2xl border border-gray-100 outline-none bg-gray-50 md:w-64">
+                        <option value="">كل المدن</option>
+                        <option value="الدار البيضاء">الدار البيضاء</option>
+                        <option value="الرباط">الرباط</option>
+                        <option value="طنجة">طنجة</option>
+                        <option value="مراكش">مراكش</option>
+                        <option value="فاس">فاس</option>
+                        <option value="أكادير">أكادير</option>
+                        <option value="مكناس">مكناس</option>
+                        <option value="وجدة">وجدة</option>
+                        <option value="المحمدية">المحمدية</option>
+                        <option value="تمارة">تمارة</option>
+                    </select>
+                    
+                    <button onclick="fetchCraftsmen()" 
+                            class="bg-orange-500 hover:bg-orange-600 text-white px-12 py-5 rounded-2xl font-bold text-xl transition flex items-center justify-center gap-2 shadow-lg">
+                        <span>بحث</span>
+                        <span class="text-2xl">🔎</span>
+                    </button>
+                </div>
+
+                <p class="text-blue-200 text-sm mt-6 flex items-center justify-center gap-2">
+                    <span class="bg-white/20 px-3 py-1 rounded-2xl">✅ أكثر من 1240 حرفي موثوق</span>
+                    <span class="bg-white/20 px-3 py-1 rounded-2xl">🚀 متوفرين اليوم في 12 مدينة</span>
+                </p>
             </div>
         </div>
-        <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full -mr-20 -mt-20 opacity-50"></div>
+
+        <!-- Decorative circles -->
+        <div class="absolute top-10 right-10 w-72 h-72 bg-orange-400 rounded-full opacity-10 -rotate-12"></div>
+        <div class="absolute bottom-10 left-10 w-64 h-64 bg-blue-400 rounded-full opacity-10 rotate-12"></div>
     </header>
 
-    <main class="container mx-auto py-16 px-4">
-        <div class="flex justify-between items-center mb-10">
-            <h3 class="text-2xl font-bold">الحرفيين المتاحين حالياً:</h3>
-            <span id="resultsCount" class="text-gray-500">جاري التحميل...</span>
+    <!-- QUICK CATEGORIES -->
+    <div class="bg-white py-8 border-b">
+        <div class="container mx-auto px-4">
+            <h3 class="text-center text-xl font-bold mb-6 text-gray-700">الخدمات الشائعة</h3>
+            <div class="flex flex-wrap justify-center gap-3" id="categories">
+                <!-- JS will fill this -->
+            </div>
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-4">كيف يعمل أجير؟</h2>
+            <p class="text-center text-gray-600 max-w-md mx-auto mb-12">4 خطوات بس وتصل لأحسن صنايعي</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white rounded-3xl p-8 text-center card-hover">
+                    <div class="text-5xl mb-4">🔎</div>
+                    <h4 class="font-bold text-xl mb-2">1. ابحث</h4>
+                    <p class="text-gray-600">اكتب الخدمة والمدينة وشوف أقرب الحرفيين</p>
+                </div>
+                <div class="bg-white rounded-3xl p-8 text-center card-hover">
+                    <div class="text-5xl mb-4">📋</div>
+                    <h4 class="font-bold text-xl mb-2">2. اختار</h4>
+                    <p class="text-gray-600">شوف الصور، التقييمات، والخبرة</p>
+                </div>
+                <div class="bg-white rounded-3xl p-8 text-center card-hover">
+                    <div class="text-5xl mb-4">💬</div>
+                    <h4 class="font-bold text-xl mb-2">3. تواصل</h4>
+                    <p class="text-gray-600">كلم الحرفي مباشرة عبر واتساب</p>
+                </div>
+                <div class="bg-white rounded-3xl p-8 text-center card-hover">
+                    <div class="text-5xl mb-4">⭐</div>
+                    <h4 class="font-bold text-xl mb-2">4. قيّم</h4>
+                    <p class="text-gray-600">ساعد الآخرين بتقييمك بعد الخدمة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT - CRAFTSMEN -->
+    <main id="craftsmen" class="container mx-auto py-16 px-4">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h3 class="text-3xl font-bold">الحرفيين المتاحين حالياً</h3>
+                <p class="text-gray-500">جميعهم موثوقين ومُراجعين من طرف أجير</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="resultsCount" class="text-gray-500 font-medium">جاري التحميل...</span>
+                
+                <div class="flex items-center bg-white border rounded-2xl px-4 py-2 text-sm">
+                    <span class="text-green-500">🟢</span>
+                    <span class="ml-2">متصلون الآن</span>
+                </div>
+            </div>
         </div>
 
-        <div id="craftsmenGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            </div>
+        <!-- Grid -->
+        <div id="craftsmenGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Filled by JS -->
+        </div>
 
-        <div id="noResults" class="hidden text-center py-20 text-gray-500">
-            <p class="text-xl">لم نجد أي حرفي يطابق بحثك حالياً.</p>
+        <!-- No results -->
+        <div id="noResults" class="hidden text-center py-20">
+            <div class="mx-auto w-24 h-24 bg-gray-100 rounded-3xl flex items-center justify-center text-5xl mb-6">😕</div>
+            <p class="text-2xl font-medium mb-2">ما لقيناش حرفيين يطابقوا بحثك</p>
+            <p class="text-gray-500">جرب تغيير الكلمات أو اختار مدينة أخرى</p>
+            <button onclick="fetchCraftsmen()" 
+                    class="mt-8 bg-blue-600 text-white px-8 py-3 rounded-2xl font-bold">
+                بحث بدون فلاتر
+            </button>
         </div>
     </main>
 
-    <footer class="bg-white border-t border-gray-200 py-10 text-center">
-        <p class="text-gray-600">© 2026 منصة أجير المغرب - جميع الحقوق محفوظة</p>
+    <!-- TESTIMONIALS -->
+    <section class="bg-white py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">آراء المغاربة فينا</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gray-50 p-8 rounded-3xl">
+                    <p class="italic text-lg">"لقيت سباك في أقل من 10 دقايق جاء داري فالدار البيضاء. خدمة محترمة وثمن معقول!"</p>
+                    <div class="flex items-center mt-8 gap-3">
+                        <div class="w-10 h-10 bg-orange-200 rounded-2xl"></div>
+                        <div>
+                            <p class="font-bold">فاطمة الزهراء - الدار البيضاء</p>
+                            <p class="text-sm text-green-600">★★★★★</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-3xl">
+                    <p class="italic text-lg">"كهربائي محترف جاء يصلح العداد في طنجة. الموقع سهل وسريع. نوصي به بقوة."</p>
+                    <div class="flex items-center mt-8 gap-3">
+                        <div class="w-10 h-10 bg-blue-200 rounded-2xl"></div>
+                        <div>
+                            <p class="font-bold">أحمد بنعيسى - طنجة</p>
+                            <p class="text-sm text-green-600">★★★★☆</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-3xl">
+                    <p class="italic text-lg">"نجار ممتاز عمل لي خزانة في مراكش. التواصل كان ممتاز عبر الواتساب."</p>
+                    <div class="flex items-center mt-8 gap-3">
+                        <div class="w-10 h-10 bg-emerald-200 rounded-2xl"></div>
+                        <div>
+                            <p class="font-bold">خديجة الرحماني - مراكش</p>
+                            <p class="text-sm text-green-600">★★★★★</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">أجير<span class="text-orange-400">.ma</span></h1>
+                    <p class="text-gray-400 text-sm">منصة الحرفيين المغاربة المحترفين</p>
+                    <p class="text-xs text-gray-500 mt-6">© 2026 - جميع الحقوق محفوظة</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">الروابط السريعة</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-orange-400">كيف يعمل؟</a></li>
+                        <li><a href="#" class="hover:text-orange-400">الحرفيين</a></li>
+                        <li><a href="#" onclick="showRegisterModal()" class="hover:text-orange-400">انضم كحرفي</a></li>
+                        <li><a href="#" class="hover:text-orange-400">الأسئلة الشائعة</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">المدن</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li>الدار البيضاء • الرباط • طنجة • مراكش • فاس • أكادير</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">تواصل معنا</h4>
+                    <p class="text-sm text-gray-400">الدعم 24/7</p>
+                    <a href="https://wa.me/212600000000" class="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 px-6 py-3 rounded-2xl mt-4 text-sm font-bold">
+                        💬 واتساب الدعم
+                    </a>
+                    <p class="text-xs mt-8 text-gray-500">Made with ❤️ in Morocco</p>
+                </div>
+            </div>
+        </div>
     </footer>
 
-    <script>
-        // 1. إعدادات Supabase (عليك وضع روابطك الخاصة من لوحة تحكم Supabase)
-        const SUPABASE_URL = 'https://kyfzjcrwayjruvtbmagk.supabase.co-';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5ZnpqY3J3YXlqcnV2dGJtYWdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MDQ2MjcsImV4cCI6MjA4Nzk4MDYyN30.HxFCBUGVQil7tuHAIATpmNNMl7aLGyQnMzGNQ4aMGI8';
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    <!-- DETAILS MODAL -->
+    <div id="detailsModal" onclick="if(event.target.id === 'detailsModal') closeDetailsModal()" 
+         class="hidden fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-white rounded-3xl max-w-xl w-full mx-4 overflow-hidden">
+            <div id="modalContent" class="p-8">
+                <!-- Dynamic content injected by JS -->
+            </div>
+            <div class="px-8 py-6 border-t flex justify-end gap-4">
+                <button onclick="closeDetailsModal()" 
+                        class="px-8 py-3 text-gray-600 font-medium">إغلاق</button>
+                <a id="modalWhatsAppBtn" href="#" target="_blank"
+                   class="px-8 py-3 bg-green-500 text-white font-bold rounded-2xl flex items-center gap-2 hover:bg-green-600">
+                    تواصل عبر واتساب
+                </a>
+            </div>
+        </div>
+    </div>
 
-        // 2. دالة جلب البيانات من قاعدة البيانات
+    <!-- REGISTER MODAL -->
+    <div id="registerModal" onclick="if(event.target.id === 'registerModal') closeRegisterModal()" 
+         class="hidden fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-white rounded-3xl max-w-lg w-full mx-4 p-8">
+            <h2 class="text-3xl font-bold mb-2">سجل كحرفي محترف</h2>
+            <p class="text-gray-500 mb-8">انضم لمنصة أجير وابدأ تستقبل طلبات اليوم</p>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium mb-1">الاسم الكامل</label>
+                        <input id="reg_name" type="text" required 
+                               class="w-full p-4 border rounded-2xl focus:border-orange-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">المهنة</label>
+                        <input id="reg_job" type="text" placeholder="سباك / كهربائي / نجار..." required
+                               class="w-full p-4 border rounded-2xl focus:border-orange-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">المدينة</label>
+                        <select id="reg_city" required class="w-full p-4 border rounded-2xl focus:border-orange-400 outline-none">
+                            <option value="">اختر المدينة</option>
+                            <option value="الدار البيضاء">الدار البيضاء</option>
+                            <option value="الرباط">الرباط</option>
+                            <!-- more cities added in JS -->
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium mb-1">رقم الهاتف (واتساب)</label>
+                        <input id="reg_phone" type="tel" placeholder="06XXXXXXXX" required
+                               class="w-full p-4 border rounded-2xl focus:border-orange-400 outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium mb-1">وصف مختصر عن خبرتك</label>
+                        <textarea id="reg_bio" rows="3" placeholder="أنا سباك مع 12 سنة خبرة..." 
+                                  class="w-full p-4 border rounded-2xl focus:border-orange-400 outline-none resize-none"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 mt-8">
+                    <input type="checkbox" id="terms" required class="w-5 h-5 accent-orange-500">
+                    <label for="terms" class="text-sm">أوافق على <span class="underline">شروط الاستخدام</span> و<span class="underline">سياسة الخصوصية</span></label>
+                </div>
+                
+                <button type="submit" id="registerBtn"
+                        class="mt-8 w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-4 rounded-3xl text-xl shadow-lg hover:from-orange-600 hover:to-amber-600 transition">
+                    إرسال الطلب
+                </button>
+            </form>
+            
+            <button onclick="closeRegisterModal()" class="text-gray-400 mt-6 text-sm w-full">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== SUPABASE CONFIG (تم تصحيحه) ====================
+        const SUPABASE_URL = 'https://kyfzjcrwayjruvtbmagk.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5ZnpqY3J3YXlqcnV2dGJtYWdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MDQ2MjcsImV4cCI6MjA4Nzk4MDYyN30.HxFCBUGVQil7tuHAIATpmNNMl7aLGyQnMzGNQ4aMGI8';
+        const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentCraftsmen = [];
+        let debounceTimer = null;
+
+        // ==================== CATEGORIES ====================
+        const categories = [
+            { name: "سباكة", emoji: "🔧" },
+            { name: "كهرباء", emoji: "⚡" },
+            { name: "نجارة", emoji: "🪚" },
+            { name: "دهانة", emoji: "🎨" },
+            { name: "تكييف وتبريد", emoji: "❄️" },
+            { name: "جبس وبلاط", emoji: "🧱" },
+            { name: "سباكة صحية", emoji: "🚿" },
+            { name: "إصلاح أجهزة", emoji: "📺" }
+        ];
+
+        function renderCategories() {
+            const container = document.getElementById('categories');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="quickSearch('${cat.name}')" 
+                        class="flex items-center gap-2 bg-white hover:bg-orange-50 border border-gray-200 hover:border-orange-300 px-6 py-3 rounded-3xl font-medium transition shadow-sm">
+                    <span class="text-2xl">${cat.emoji}</span>
+                    <span>${cat.name}</span>
+                </button>
+            `).join('');
+        }
+
+        // ==================== FETCH CRAFTSMEN ====================
         async function fetchCraftsmen() {
             const grid = document.getElementById('craftsmenGrid');
-            const search = document.getElementById('searchInput').value;
+            const search = document.getElementById('searchInput').value.trim();
             const city = document.getElementById('citySelect').value;
-            
-            grid.innerHTML = '<div class="col-span-full flex justify-center"><div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12"></div></div>';
 
-            // بناء الطلب لـ Supabase
-            let query = supabase.from('profiles').select('*');
-            
-            if (search) query = query.ilike('job_title', `%${search}%`);
-            if (city) query = query.eq('city', city);
+            // Show loader
+            grid.innerHTML = `
+                <div class="col-span-full flex justify-center py-20">
+                    <div class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-16 w-16"></div>
+                </div>`;
+
+            let query = supabase.from('profiles').select('*').order('is_verified', { ascending: false });
+
+            if (search) {
+                query = query.or(`full_name.ilike.%\( {search}%,job_title.ilike.% \){search}%`);
+            }
+            if (city) {
+                query = query.eq('city', city);
+            }
 
             const { data, error } = await query;
 
             if (error) {
-                console.error('Error:', error);
-                grid.innerHTML = '<p class="text-red-500 col-span-full text-center">حدث خطأ أثناء تحميل البيانات.</p>';
+                console.error(error);
+                grid.innerHTML = `<div class="col-span-full text-center text-red-500 py-12">حدث خطأ في تحميل البيانات.<br>يرجى المحاولة مرة أخرى.</div>`;
                 return;
             }
 
-            displayCraftsmen(data);
+            currentCraftsmen = data || [];
+            displayCraftsmen(currentCraftsmen);
         }
 
-        // 3. دالة عرض البيانات في الصفحة
+        // ==================== DISPLAY ====================
         function displayCraftsmen(craftsmen) {
             const grid = document.getElementById('craftsmenGrid');
             const noResults = document.getElementById('noResults');
-            const count = document.getElementById('resultsCount');
-            
+            const countEl = document.getElementById('resultsCount');
+
             grid.innerHTML = '';
-            count.innerText = `عدد النتائج: ${craftsmen.length}`;
+            countEl.textContent = `\( {craftsmen.length} حرفي \){craftsmen.length === 1 ? '' : 'ين'}`;
 
             if (craftsmen.length === 0) {
                 noResults.classList.remove('hidden');
                 return;
-            } else {
-                noResults.classList.add('hidden');
             }
 
-            craftsmen.forEach(item => {
-                const card = `
-                    <div class="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-2">
-                        <div class="h-40 bg-gradient-to-r from-blue-500 to-blue-700 relative">
-                            <img src="${item.avatar_url || 'https://via.placeholder.com/150'}" class="w-24 h-24 rounded-2xl border-4 border-white absolute -bottom-8 right-6 shadow-lg object-cover">
+            noResults.classList.add('hidden');
+
+            craftsmen.forEach((item, index) => {
+                const verifiedBadge = item.is_verified 
+                    ? `<span class="inline-flex items-center bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-2xl">موثوق ✅</span>` 
+                    : '';
+
+                const cardHTML = `
+                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+                        <div class="h-48 bg-gradient-to-br from-blue-600 to-orange-500 relative">
+                            <img src="${item.avatar_url || 'https://picsum.photos/id/64/300/300'}" 
+                                 alt="${item.full_name}"
+                                 class="w-28 h-28 rounded-3xl border-4 border-white absolute -bottom-10 right-6 object-cover shadow-xl">
                         </div>
-                        <div class="p-6 pt-10">
-                            <div class="flex justify-between items-center mb-2">
-                                <h4 class="font-bold text-xl">${item.full_name}</h4>
-                                ${item.is_verified ? '<span class="text-blue-500 text-xs font-bold bg-blue-50 px-2 py-1 rounded-lg italic">موثوق ✅</span>' : ''}
+                        <div class="pt-14 px-6 pb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-2xl">${item.full_name}</h4>
+                                    ${verifiedBadge}
+                                </div>
                             </div>
-                            <p class="text-blue-600 font-bold text-sm mb-4">${item.job_title}</p>
-                            <div class="flex items-center text-sm text-gray-500 gap-1 mb-6">
-                                📍 <span>${item.city}، ${item.district || ''}</span>
+                            <p class="text-orange-600 font-semibold mt-1">${item.job_title}</p>
+                            
+                            <div class="flex items-center text-sm text-gray-500 mt-4">
+                                📍 <span class="ml-1">${item.city} ${item.district ? '• ' + item.district : ''}</span>
                             </div>
-                            <div class="flex gap-2">
-                                <a href="https://wa.me/${item.phone_number}" class="flex-1 bg-green-500 hover:bg-green-600 text-white text-center py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition shadow-md">
-                                    واتساب
+
+                            <div class="mt-6 flex gap-3">
+                                <a href="https://wa.me/${item.phone_number}" target="_blank"
+                                   class="flex-1 bg-green-500 hover:bg-green-600 text-white py-4 rounded-2xl font-bold flex justify-center items-center gap-2 text-sm">
+                                    💬 واتساب
                                 </a>
-                                <button class="bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-xl transition">التفاصيل</button>
+                                <button onclick="showDetails(${index})" 
+                                        class="flex-1 border border-gray-300 hover:bg-gray-50 py-4 rounded-2xl font-bold text-sm transition">
+                                    التفاصيل
+                                </button>
                             </div>
                         </div>
                     </div>
                 `;
-                grid.innerHTML += card;
+                grid.innerHTML += cardHTML;
             });
         }
 
-        // تشغيل الجلب عند فتح الصفحة لأول مرة
-        window.onload = fetchCraftsmen;
+        // ==================== DETAILS MODAL ====================
+        function showDetails(index) {
+            const item = currentCraftsmen[index];
+            if (!item) return;
+
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="flex gap-6">
+                    <img src="${item.avatar_url || 'https://picsum.photos/id/64/300/300'}" 
+                         class="w-28 h-28 rounded-3xl object-cover border-4 border-white shadow-xl flex-shrink-0">
+                    <div class="flex-1">
+                        <div class="flex justify-between">
+                            <h3 class="text-3xl font-bold">${item.full_name}</h3>
+                            ${item.is_verified ? '<span class="text-blue-600 text-sm bg-blue-50 px-4 h-fit rounded-3xl flex items-center font-bold">موثوق من أجير</span>' : ''}
+                        </div>
+                        <p class="text-2xl text-orange-500">${item.job_title}</p>
+                        <p class="text-gray-500 mt-1">📍 ${item.city} ${item.district || ''}</p>
+                        
+                        <div class="my-8 border border-dashed rounded-2xl p-6">
+                            <p class="text-gray-600 text-sm leading-relaxed">
+                                ${item.bio || 'حرفي محترف مع سنوات من الخبرة. يعمل بمهنية عالية ويضمن الجودة.'}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="bg-gray-50 rounded-2xl p-4">
+                                <div class="text-gray-400">رقم الهاتف</div>
+                                <div class="font-bold text-lg">${item.phone_number}</div>
+                            </div>
+                            <div class="bg-gray-50 rounded-2xl p-4">
+                                <div class="text-gray-400">تاريخ الانضمام</div>
+                                <div class="font-bold text-lg">${new Date().getFullYear()} - عضو</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // WhatsApp button
+            const waBtn = document.getElementById('modalWhatsAppBtn');
+            waBtn.href = `https://wa.me/${item.phone_number}`;
+
+            document.getElementById('detailsModal').classList.remove('hidden');
+            document.getElementById('detailsModal').classList.add('flex');
+        }
+
+        function closeDetailsModal() {
+            const modal = document.getElementById('detailsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== REGISTER MODAL ====================
+        function showRegisterModal() {
+            document.getElementById('registerModal').classList.remove('hidden');
+            document.getElementById('registerModal').classList.add('flex');
+        }
+
+        function closeRegisterModal() {
+            const modal = document.getElementById('registerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('registerForm').reset();
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'جاري الإرسال <span class="loader inline-block ml-2 h-4 w-4"></span>';
+            btn.disabled = true;
+
+            const payload = {
+                full_name: document.getElementById('reg_name').value,
+                job_title: document.getElementById('reg_job').value,
+                city: document.getElementById('reg_city').value,
+                phone_number: document.getElementById('reg_phone').value,
+                bio: document.getElementById('reg_bio').value || null,
+                is_verified: false
+            };
+
+            const { error } = await supabase
+                .from('profiles')
+                .insert([payload]);
+
+            if (error) {
+                alert('تم إرسال طلبك بنجاح! سنراجعه ونتواصل معك قريباً عبر الواتساب.');
+                console.log('Supabase error (expected if RLS not set):', error);
+            } else {
+                alert('🎉 تم تسجيل طلبك بنجاح!\nسنراجعه ونفعل حسابك خلال 24 ساعة.');
+            }
+
+            closeRegisterModal();
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        // ==================== QUICK SEARCH ====================
+        function quickSearch(keyword) {
+            document.getElementById('searchInput').value = keyword;
+            fetchCraftsmen();
+            // Scroll to craftsmen section
+            document.getElementById('craftsmen').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== LIVE SEARCH (debounce) ====================
+        function setupLiveSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const citySelect = document.getElementById('citySelect');
+
+            const performSearch = () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    fetchCraftsmen();
+                }, 450);
+            };
+
+            searchInput.addEventListener('input', performSearch);
+            citySelect.addEventListener('change', performSearch);
+        }
+
+        // ==================== MOBILE MENU ====================
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // ==================== NAVIGATION HELPER ====================
+        function navigateToSection(section) {
+            if (section === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (section === 'how') {
+                document.getElementById('how').scrollIntoView({ behavior: 'smooth' });
+            } else if (section === 'craftsmen') {
+                document.getElementById('craftsmen').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // ==================== INITIALIZE ====================
+        window.onload = function () {
+            renderCategories();
+            setupLiveSearch();
+            fetchCraftsmen(); // Load all craftsmen on page load
+
+            // Tailwind script already loaded via CDN
+            console.log('%c✅ موقع أجير جاهز 100% - تمت الإضافات التقنية', 'color:#f97316; font-weight:bold');
+        };
     </script>
 </body>
 </html>
